@@ -75,13 +75,13 @@
   .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
   .hint { color: var(--muted); font-size: 12px; margin: 6px 0; }
   .hint kbd { background: var(--input); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font: 11px ui-monospace, monospace; }
-  .label { color: var(--muted); margin: 10px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .label { color: var(--muted); margin: 10px 0 2px; font-size: 13px; font-weight: 600; }
 
   .keys { display: grid; grid-template-columns: 1fr 1fr 30px; gap: 6px; align-items: center; margin: 4px 0; }
   .keys .head { color: var(--muted); font-size: 12px; }
 
   #fab { position: fixed; top: 10px; right: 10px; z-index: 4; display: flex; gap: 6px; }
-  #fab button { background: rgba(16, 18, 24, .85); min-width: 38px; height: 36px; backdrop-filter: blur(6px); }
+  #fab button { background: rgba(16, 18, 24, .85); min-width: 38px; height: 36px; padding: 0 12px; backdrop-filter: blur(6px); }
 
   #editor {
     position: fixed; top: 56px; right: 10px; z-index: 3; width: 380px; max-width: calc(100vw - 20px);
@@ -112,11 +112,11 @@
   #about p { color: var(--muted); margin: 8px 0; }
   #about a { color: var(--accent); }
   #about .upd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-  #about h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  #about h2 { font-size: 15px; font-weight: 600; margin: 16px 0 6px; }
   #about ul { margin: 0; padding: 0; list-style: none; }
   #about li { display: grid; grid-template-columns: max-content 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
   #about li time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #fabLayer { font-weight: 700; }
+  #fabLayer { font-weight: 600; }
 
   /* Touch screens: bigger targets, no keyboard hints, 16px inputs so iOS doesn't zoom on focus. */
   @media (pointer: coarse) {
@@ -165,9 +165,9 @@
 <canvas id="overlay"></canvas>
 
 <div id="fab">
-  <button id="fabLayer" title="Layer that moves: tap to switch (1 / 2)">B</button>
-  <button id="fabPlay" title="Play / pause animation (Space)">❚❚</button>
-  <button id="fabPanel" title="Show / hide controls (H)">☰</button>
+  <button id="fabLayer" title="Layer that moves: tap to switch (1 / 2)">Moving B</button>
+  <button id="fabPlay" title="Play / pause animation (Space)">Pause</button>
+  <button id="fabPanel" title="Show / hide controls (H)">Controls</button>
 </div>
 
 <aside id="panel" data-sheet="peek">
@@ -234,7 +234,7 @@
     <summary>View</summary>
     <div class="body">
       <label class="check"><input type="checkbox" id="guides" checked> Show guides (centre, path)</label>
-      <div class="btns"><button id="snapshot">⤓ Save PNG</button></div>
+      <div class="btns"><button id="snapshot">Save PNG</button></div>
       <p class="hint kbdHint"><kbd>Space</kbd> play/pause · <kbd>H</kbd> hide panel · <kbd>G</kbd> guides ·
         <kbd>1</kbd>/<kbd>2</kbd> pick layer · <kbd>M</kbd>/<kbd>R</kbd>/<kbd>P</kbd> tools · <kbd>0</kbd> reset.</p>
     </div>
@@ -792,7 +792,7 @@ const PRESETS = {
     },
   },
   custom: {
-    name: '✎ Hand drawn',
+    name: 'Hand drawn',
     group: 'draw',
     custom: true,
     params: [{ k: 'mode', label: 'Repeat', type: 'select', def: 'tile', options: [['tile', 'Tile across the plane'], ['single', 'Single image']] },
@@ -837,7 +837,7 @@ const ANIMS = {
   eight: { name: 'Figure eight', params: [P('width', 'Width', 0, 400, 1, 120, 'px'), P('height', 'Height', 0, 400, 1, 60, 'px'), P('period', 'Period', 0.5, 60, 0.1, 12, 's')] },
   breathe: { name: 'Breathe (scale pulse)', params: [P('amount', 'Amount', 0, 50, 0.1, 4, '%'), P('period', 'Period', 0.5, 60, 0.1, 8, 's')] },
   spiro: { name: 'Orbit + spin', params: [P('radius', 'Radius', 0, 400, 1, 60, 'px'), P('period', 'Period', 0.5, 60, 0.1, 10, 's'), P('rate', 'Spin rate', -30, 30, 0.05, 3, '°/s')] },
-  path: { name: '✎ Drawn path / circuit', params: [] },
+  path: { name: 'Drawn path / circuit', params: [] },
 };
 // The clock integrates motion frame by frame (phase, spin angle, drift distance, path laps)
 // so changing a rate or period mid-animation changes the speed smoothly instead of jumping the pose.
@@ -1209,7 +1209,7 @@ function buildLayerCard(i) {
     Object.entries(PRESETS).filter(([, p]) => (p.group || 'basic') === g).map(([k, p]) => h('option', { value: k }, p.name)))));
   sel.value = L.pattern;
   const paramsBox = h('div');
-  const drawBtn = h('button', { type: 'button', onclick: () => openEditor(i) }, '✎ Draw your own…');
+  const drawBtn = h('button', { type: 'button', onclick: () => openEditor(i) }, 'Draw your own…');
   const rebuildParams = () => {
     paramsBox.innerHTML = '';
     const pre = PRESETS[L.pattern];
@@ -1360,7 +1360,7 @@ const moving = () => layers[state.moving];
 function buildMotion() {
   refreshMovingSeg = seg($('#movingSeg'), [['0', 'Pattern A'], ['1', 'Pattern B']], () => state.moving,
     v => setMoving(+v));
-  refreshToolSeg = seg($('#toolSeg'), [['move', '✥ Move', 'Drag to move (M)'], ['rotate', '⟳ Rotate', 'Drag to rotate (R)'], ['path', '✎ Path', 'Drag to draw an animation path (P)']],
+  refreshToolSeg = seg($('#toolSeg'), [['move', 'Move', 'Drag to move (M)'], ['rotate', 'Rotate', 'Drag to rotate (R)'], ['path', 'Path', 'Drag to draw an animation path (P)']],
     () => state.tool, setTool);
   buildMotionSliders();
 }
@@ -1382,7 +1382,7 @@ function setMoving(i) {
   state.moving = i;
   if (refreshMovingSeg) refreshMovingSeg();
   buildMotionSliders();
-  $('#fabLayer').textContent = layers[i].name;
+  $('#fabLayer').textContent = 'Moving ' + layers[i].name;
 }
 
 function setTool(t) {
@@ -1423,7 +1423,7 @@ function buildPathBox() {
   const pa = anim.path;
   box.append(h('p', { class: 'hint' }, path.pts
     ? 'The moving layer\'s centre follows the path. Drag the layer to move the whole path.'
-    : 'No path yet — choose “✎ Draw path” and drag on the canvas.'));
+    : 'No path yet — choose Path and drag on the canvas.'));
 
   const trav = h('select', {}, h('option', { value: 'loop' }, 'Circuit (loop back to start)'), h('option', { value: 'pingpong' }, 'Back and forth'));
   trav.value = pa.traversal;
@@ -1457,7 +1457,7 @@ function buildPathBox() {
       const f = path.pts ? pathFraction(anim.clock.laps).f : 0;
       pa.keys.push({ pos: Math.round(f * 1000) / 10, angle: 0 }); renderKeys();
     } }, '+ Keyframe here'),
-    h('button', { type: 'button', onclick: () => setTool('path') }, '✎ Redraw path'),
+    h('button', { type: 'button', onclick: () => setTool('path') }, 'Redraw path'),
     h('button', { type: 'button', onclick: () => { path.raw = null; rebuildPath(); buildPathBox(); } }, 'Clear path'),
   ));
 }
@@ -1465,7 +1465,7 @@ function buildPathBox() {
 function setPlaying(p) {
   anim.playing = p;
   $('#play').textContent = p ? 'Pause' : 'Play';
-  $('#fabPlay').textContent = p ? '❚❚' : '▶';
+  $('#fabPlay').textContent = p ? 'Pause' : 'Play';
 }
 
 /* ------------------------------------------------------------------ *
@@ -1691,7 +1691,7 @@ function buildEditor() {
   refreshEdLayerSeg = seg($('#edLayerSeg'), [['0', 'A'], ['1', 'B']], () => ed.layer, v => openEditor(+v, false));
   $('#edCopyAB').onclick = () => copyDrawing(0, 1);
   $('#edCopyBA').onclick = () => copyDrawing(1, 0);
-  seg($('#edToolSeg'), [['pen', '✎ Pen'], ['line', '╱ Line'], ['rect', '▭ Rect'], ['ellipse', '◯ Ellipse']], () => ed.tool, v => { ed.tool = v; });
+  seg($('#edToolSeg'), [['pen', 'Pen'], ['line', 'Line'], ['rect', 'Rectangle'], ['ellipse', 'Ellipse']], () => ed.tool, v => { ed.tool = v; });
   $('#edSliders').append(slider(P('size', 'Brush size', 1, 128, 1, 24, 'px'), () => ed.size, v => { ed.size = v; }).el);
   $('#edClose').onclick = closeEditor;
   $('#edUndo').onclick = undo;
@@ -1802,6 +1802,7 @@ function wireSheet() {
  * About: links and a one-line-per-release changelog (newest first).
  * ------------------------------------------------------------------ */
 const CHANGELOG = [
+  ['2026-12-15', 'Plainer controls: the buttons over the picture say what they do, and drawing tools are named in words.'],
   ['2026-11-15', 'Check for update and Reload buttons in this panel, so you can get the newest version on demand.'],
   ['2026-11-12', 'Installable as its own app (name, icon, start page) so it no longer collides with the other apps on this site.'],
   ['2026-10-29', 'Turn your own video into a scanimation: sampled frames, looks and timing adapt to the linear or radial kind.'],
@@ -1842,8 +1843,8 @@ function wireUpdateButtons(o) {
         const m = o.buildRe.exec(await res.text());
         if (m) { name = m[1]; newer = newer || m[1] !== o.build; }
       } else if (live && mine && live - mine > 1000) newer = true;
-      if (newer) { say((name ? `Build ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
-      else { say('Up to date' + (o.build ? ` · build ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
+      if (newer) { say((name ? `Version ${name}` : 'A newer version') + ' is ready. Reload to start using it.'); offer(true); }
+      else { say('Up to date' + (o.build ? ` · version ${o.build}` : live ? ` · published ${day(live)}` : '') + '.'); offer(false); }
     } catch (e) {
       say("Couldn't reach the site. Try again when online.");
     }
